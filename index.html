@@ -469,6 +469,11 @@ footer{margin-top:auto;padding-top:8px;text-align:center;font-size:12.5px;color:
         <span class="body-text" id="recTime" style="font-weight:800">0:00</span>
         <audio id="recPlay" controls style="display:none"></audio>
       </div>
+      <div class="audioBar">
+        <button class="btn teal small" id="talkSrBtn" onclick="toggleTalkSR()">🎤 Speak &amp; check my words</button>
+        <span class="body-text" id="talkSrInfo" style="font-weight:800">Words: 0</span>
+      </div>
+      <p class="srResult" id="talkSrOut" style="text-align:left">Or tap 🎤 and speak — the computer writes what it hears, so you can check your sentences yourself!</p>
       <p class="srResult">Tip: listen to your recording. Happy? Practise again and try to speak for one minute!</p>
     </div>
   </div>
@@ -947,6 +952,32 @@ function buildShadow(){
   });
 }
 buildShadow();
+
+/* ===== SR for the 1-minute talk: live transcript + word count ===== */
+var talkRec = null, talkFinal = '', talkOn = false;
+function toggleTalkSR(){
+  var btn = document.getElementById('talkSrBtn'), out = document.getElementById('talkSrOut'), info = document.getElementById('talkSrInfo');
+  if(!SR){ out.textContent = "⚠️ Please open this lesson in Google Chrome to use speech recognition."; return; }
+  if(talkOn){ talkOn = false; try{ talkRec.stop(); }catch(e){} btn.textContent = '🎤 Speak & check my words'; return; }
+  talkRec = new SR(); talkRec.lang = 'en-GB'; talkRec.continuous = true; talkRec.interimResults = true; talkRec.maxAlternatives = 1;
+  talkFinal = '';
+  talkRec.onresult = function(ev){
+    var interim = '';
+    for(var i = ev.resultIndex; i < ev.results.length; i++){
+      if(ev.results[i].isFinal) talkFinal += ev.results[i][0].transcript + ' ';
+      else interim += ev.results[i][0].transcript;
+    }
+    var txt = (talkFinal + ' ' + interim).replace(/\s+/g, ' ').trim();
+    out.textContent = txt ? ('🗣 You said: \u201C' + txt + '\u201D') : '🎧 Listening… start speaking!';
+    var wc = txt ? txt.split(' ').length : 0;
+    info.textContent = 'Words: ' + wc + (wc >= 35 ? ' 🎉 Great — about one minute of English!' : '');
+  };
+  talkRec.onerror = function(e){
+    if(e.error === 'not-allowed'){ out.textContent = '⚠️ The microphone is blocked. Allow the microphone and try again!'; talkOn = false; btn.textContent = '🎤 Speak & check my words'; }
+  };
+  talkRec.onend = function(){ if(talkOn){ try{ talkRec.start(); }catch(e){} } };
+  try{ talkRec.start(); talkOn = true; btn.textContent = '⏹ Stop checking'; out.textContent = '🎧 Listening… start speaking!'; }catch(e){}
+}
 
 /* ============ 1-MINUTE RECORDING ============ */
 var mediaRec = null, recChunks = [], recTimer = null, recSecs = 0, isRec = false;
