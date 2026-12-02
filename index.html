@@ -22,7 +22,11 @@ body{font-family:'Be Vietnam Pro',system-ui,sans-serif;background:var(--bg);colo
 #progBar{height:100%;width:0%;background:linear-gradient(90deg,var(--teal),var(--indigo));border-radius:99px;transition:width .4s}
 #slideName{font-size:14px;font-weight:700;color:var(--indigo-d);white-space:nowrap}
 #stage{position:fixed;inset:42px 0 54px 0}
-.slide{position:absolute;inset:0;display:none;padding:14px 22px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+.slide{position:absolute;inset:0;display:none;padding:14px 22px;overflow-y:auto;overflow-x:hidden;scrollbar-width:auto;scrollbar-color:var(--indigo) #dde3fb}
+.slide::-webkit-scrollbar,.col::-webkit-scrollbar,.scrollBox::-webkit-scrollbar,.shadowWrap::-webkit-scrollbar,.passageBox::-webkit-scrollbar,#modelBox::-webkit-scrollbar{width:11px}
+.slide::-webkit-scrollbar-track,.col::-webkit-scrollbar-track,.scrollBox::-webkit-scrollbar-track,.shadowWrap::-webkit-scrollbar-track,.passageBox::-webkit-scrollbar-track,#modelBox::-webkit-scrollbar-track{background:#dde3fb;border-radius:99px}
+.slide::-webkit-scrollbar-thumb,.col::-webkit-scrollbar-thumb,.scrollBox::-webkit-scrollbar-thumb,.shadowWrap::-webkit-scrollbar-thumb,.passageBox::-webkit-scrollbar-thumb,#modelBox::-webkit-scrollbar-thumb{background:var(--indigo);border-radius:99px}
+.col,.scrollBox,.shadowWrap,.passageBox,#modelBox{scrollbar-width:auto;scrollbar-color:var(--indigo) #dde3fb}
 .slide.active{display:flex;flex-direction:column}
 h1.big{font-size:clamp(28px,3.8vw,46px);font-weight:900;line-height:1.08;color:var(--indigo-d)}
 h2.stitle{font-size:clamp(21px,2.5vw,31px);font-weight:900;color:var(--indigo-d);margin-bottom:4px}
@@ -89,7 +93,7 @@ h2.stitle{font-size:clamp(21px,2.5vw,31px);font-weight:900;color:var(--indigo-d)
 #fcProg{height:100%;background:var(--teal);width:0%;transition:width .3s}
 /* DIALOGUE */
 .twoCol{flex:1;display:flex;gap:18px;min-height:0}
-.col{flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.col{flex:1;display:flex;flex-direction:column;min-height:0;overflow-y:auto;overflow-x:hidden;padding-right:4px}
 .langBox{background:#fff;border-radius:20px;box-shadow:0 8px 24px rgba(30,36,51,.10);padding:18px 24px;margin-bottom:14px}
 .langBox h3{color:var(--teal);font-size:clamp(19px,2vw,26px);margin-bottom:8px}
 .langBox li{font-size:clamp(18px,2vw,26px);font-weight:600;line-height:1.5;list-style:none}
