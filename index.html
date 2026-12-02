@@ -129,11 +129,24 @@ audio{height:44px;max-width:100%}
 .quizFoot{display:flex;align-items:center;gap:14px;margin-top:14px;flex-wrap:wrap}
 .qProg{font-weight:900;color:var(--indigo-d);font-size:19px}
 .qScore{font-weight:900;color:var(--teal);font-size:19px}
-/* GAME */
-.teamBar{display:flex;gap:14px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
-.teamChip{border:3px solid #d5dbf7;background:#fff;border-radius:99px;padding:9px 22px;font-weight:900;font-size:clamp(17px,1.9vw,23px);cursor:pointer;font-family:inherit;color:var(--ink)}
-.teamChip.onA{border-color:var(--indigo);background:var(--soft)}
-.teamChip.onB{border-color:var(--pink);background:#fde7f3}
+/* GAME — LUCKY NUMBERS */
+.luckBar{display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.pChip{border:3px solid #d5dbf7;background:#fff;border-radius:99px;padding:7px 18px;font-weight:900;font-size:clamp(15px,1.7vw,21px);color:var(--ink)}
+.pChip.on{border-color:var(--indigo);background:var(--soft);box-shadow:0 4px 12px rgba(59,76,192,.25)}
+.luckBoard{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;flex:1;min-height:0;margin-bottom:12px}
+.luckCell{border:none;border-radius:16px;background:linear-gradient(150deg,var(--indigo),#6a7bf0);color:#fff;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 5px 14px rgba(59,76,192,.3);padding:6px}
+.luckCell .n{font-size:clamp(20px,2.4vw,30px);font-weight:900;line-height:1}
+.luckCell .q{font-size:clamp(10px,1.1vw,13px);font-weight:800;letter-spacing:1.5px;opacity:.85}
+.luckCell:disabled{cursor:default;box-shadow:none}
+.luckCell.ok{background:var(--good);font-size:32px}
+.luckCell.no{background:#c3c9e6;font-size:32px}
+.luckCell.lucky{background:#e8b93e;font-size:32px}
+.luckCell.unlucky{background:#475069;font-size:32px}
+.luckCell.steal{background:#8b5cf6;font-size:32px}
+.luckPanel{min-height:176px;display:flex;flex-direction:column;justify-content:center}
+.luckMsg{font-size:clamp(19px,2.1vw,27px);font-weight:800;line-height:1.35}
+.luckPanel .opts{margin-top:10px}
+.luckPanel .quizQ{margin-bottom:4px}
 /* WRAP */
 .canList{display:flex;flex-direction:column;gap:12px}
 .canItem{background:#fff;border-radius:16px;padding:15px 20px;font-size:clamp(19px,2.1vw,27px);font-weight:700;cursor:pointer;box-shadow:0 5px 14px rgba(30,36,51,.08);display:flex;gap:12px;align-items:center}
@@ -339,17 +352,11 @@ footer{margin-top:auto;padding-top:8px;text-align:center;font-size:12.5px;color:
 
 <!-- 6 GAME -->
 <section class="slide">
-  <h2 class="stitle">🏆 Team Game — Who Is Faster?</h2>
-  <div class="teamBar">
-    <button class="teamChip onA" id="teamA" onclick="setTeam('A')">🔵 Team A: <span id="scoreA">0</span></button>
-    <button class="teamChip" id="teamB" onclick="setTeam('B')">🩷 Team B: <span id="scoreB">0</span></button>
-    <span class="instr" style="margin:0">Tap your team, then answer. Correct = +10 points!</span>
-  </div>
-  <div class="card" style="flex:1;display:flex;flex-direction:column">
-    <div class="quizQ" id="gameQ"></div>
-    <div class="opts" id="gameOpts"></div>
-    <div class="quizFoot"><span class="qProg" id="gameProg"></span><span class="qScore" id="gameMsg"></span></div>
-  </div>
+  <h2 class="stitle">🎲 Lucky Numbers — My New School</h2>
+  <p class="instr">Take turns to open a cell and answer. Correct = +10 points.<br>🍀 LUCKY +20 · 💥 UNLUCKY −10 · 🎭 STEAL takes 10 points from the next player!<br>The special cells are hidden and shuffled every game. Scores never go below 0.</p>
+  <div class="luckBar" id="luckBar"></div>
+  <div class="luckBoard" id="luckBoard"></div>
+  <div class="card luckPanel" id="luckPanel"></div>
   <footer>✍️ Created by Mrs. Thanh Giang — Giáo viên tiếng Anh, Trường THPT Chuyên Thoại Ngọc Hầu, tỉnh An Giang</footer>
 </section>
 
@@ -512,7 +519,7 @@ footer{margin-top:auto;padding-top:8px;text-align:center;font-size:12.5px;color:
 
 <script>
 /* ============ NAVIGATION ============ */
-var slideNames = ["Title","Warmer","Vocabulary","Useful Language","Pair Practice","Main Task","Team Game","Wrap-Up","HW · Vocab & Grammar","HW · Reading","HW · Listening","HW · Speaking","HW · Writing","Report Card"];
+var slideNames = ["Title","Warmer","Vocabulary","Useful Language","Pair Practice","Main Task","Lucky Numbers","Wrap-Up","HW · Vocab & Grammar","HW · Reading","HW · Listening","HW · Speaking","HW · Writing","Report Card"];
 var slides = document.querySelectorAll('.slide');
 var cur = 0;
 var dotsBox = document.getElementById('dots');
@@ -654,8 +661,9 @@ PP.forEach(function(p){
   ppGrid.appendChild(card);
 });
 
-/* ============ TEAM GAME ============ */
-var GAME = [
+/* ============ LUCKY NUMBERS GAME ============ */
+var PLAYERS = ["Khả Ái", "Thế Anh", "Quang Quốc", "Khải Kiệt"];
+var LQ = [
  {q:"You learn songs and sing in ___.", o:["history","music","geography","maths"], a:1},
  {q:"I put my books and notebooks in my ___.", o:["pencil case","playground","ruler","school bag"], a:3},
  {q:"She ___ English on Friday.", o:["has","have","having","is have"], a:0},
@@ -665,47 +673,115 @@ var GAME = [
  {q:"They play football in the ___ at break time.", o:["textbook","lesson","subject","playground"], a:3},
  {q:"He ___ to school by bus every day.", o:["go","going","goes","gone"], a:2},
  {q:"In ___, we draw and paint pictures.", o:["art","maths","PE","science"], a:0},
- {q:"My new ___ is Anna. She sits next to me.", o:["subject","lesson","school bag","classmate"], a:3}
+ {q:"My new ___ is Anna. She sits next to me.", o:["subject","lesson","school bag","classmate"], a:3},
+ {q:"___ does Nam go to school? — By bike.", o:["What","When","How","Who"], a:2},
+ {q:"We learn about countries and maps in ___.", o:["history","geography","music","PE"], a:1},
+ {q:"Lan ___ to school at 6.45 every morning.", o:["walk","walks","walking","is walk"], a:1},
+ {q:"There is a ___ in my pencil case.", o:["playground","subject","ruler","lesson"], a:2},
+ {q:"My favourite subject is ___ because I love numbers.", o:["art","music","history","maths"], a:3}
 ];
-var gameIdx=0, gameTeam='A', gameScore={A:0,B:0}, gameLock=false;
-function setTeam(t){
-  gameTeam=t;
-  document.getElementById('teamA').className = 'teamChip' + (t==='A' ? ' onA' : '');
-  document.getElementById('teamB').className = 'teamChip' + (t==='B' ? ' onB' : '');
+var lScores, lTurn, lCells, lOpened, lLock;
+function luckShuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function luckInit(){
+  lScores=[0,0,0,0]; lTurn=0; lOpened=0; lLock=false;
+  var items=[];
+  LQ.forEach(function(q,i){ items.push({kind:'q', qi:i}); });
+  items.push({kind:'lucky'},{kind:'lucky'},{kind:'unlucky'},{kind:'unlucky'},{kind:'steal'});
+  lCells = luckShuffle(items);
+  luckRenderChips(); luckRenderBoard(); luckPrompt();
 }
-function gameRender(){
-  gameLock=false;
-  var g = GAME[gameIdx];
-  document.getElementById('gameQ').textContent = (gameIdx+1) + ". " + g.q;
-  document.getElementById('gameProg').textContent = "Question " + (gameIdx+1) + " / " + GAME.length;
-  document.getElementById('gameMsg').textContent = "Team " + gameTeam + " — your turn!";
-  var box = document.getElementById('gameOpts'); box.innerHTML='';
-  g.o.forEach(function(opt,i){
-    var b=document.createElement('button'); b.className='opt'; b.textContent = "ABCD"[i] + ". " + opt;
-    b.onclick = (function(idx){ return function(){ gameAnswer(idx, b); }; })(i);
-    box.appendChild(b);
+function luckRenderChips(){
+  var bar = document.getElementById('luckBar'); bar.innerHTML='';
+  PLAYERS.forEach(function(name,i){
+    var chip = document.createElement('span');
+    chip.className = 'pChip' + (i===lTurn ? ' on' : '');
+    chip.textContent = (i===lTurn ? '🎯 ' : '') + name + ': ' + lScores[i];
+    bar.appendChild(chip);
   });
 }
-function gameAnswer(i, btn){
-  if(gameLock) return; gameLock=true;
-  var g = GAME[gameIdx];
-  var opts = document.getElementById('gameOpts').children;
-  opts[g.a].classList.add('right');
-  if(i===g.a){
-    gameScore[gameTeam]+=10;
-    document.getElementById('gameMsg').textContent = "🎉 Correct! +10 for Team " + gameTeam + "!";
-  } else {
-    btn.classList.add('wrong');
-    document.getElementById('gameMsg').textContent = "❌ Not quite! The answer is " + "ABCD"[g.a] + ".";
-  }
-  document.getElementById('scoreA').textContent = gameScore.A;
-  document.getElementById('scoreB').textContent = gameScore.B;
-  setTimeout(function(){
-    if(gameIdx < GAME.length-1){ gameIdx++; gameRender(); }
-    else { document.getElementById('gameMsg').textContent = "🏁 Game over! Team A: " + gameScore.A + " — Team B: " + gameScore.B + ". Well done, everyone!"; }
-  }, 1600);
+function luckRenderBoard(){
+  var board = document.getElementById('luckBoard'); board.innerHTML='';
+  lCells.forEach(function(c,i){
+    var b = document.createElement('button'); b.className='luckCell';
+    b.innerHTML = '<span class="n">' + (i+1) + '</span><span class="q">QUESTION</span>';
+    b.onclick = (function(idx, btn){ return function(){ luckOpen(idx, btn); }; })(i, b);
+    board.appendChild(b);
+  });
 }
-gameRender();
+function luckPrompt(){
+  document.getElementById('luckPanel').innerHTML = '<div class="luckMsg">🎯 <b>' + PLAYERS[lTurn] + '</b> — choose a cell!</div>';
+}
+function luckOpen(i, btn){
+  if(lLock || btn.disabled) return;
+  var c = lCells[i]; btn.disabled = true; lOpened++;
+  if(c.kind === 'q'){ lLock = true; luckShowQ(c.qi, btn); }
+  else { luckSpecial(c.kind, btn); }
+}
+function luckShowQ(qi, cellBtn){
+  var q = LQ[qi];
+  var panel = document.getElementById('luckPanel');
+  var html = '<div class="quizQ">' + q.q + '</div><div class="opts">';
+  q.o.forEach(function(opt,i){ html += '<button class="opt" data-lq="' + i + '">' + 'ABCD'[i] + '. ' + opt + '</button>'; });
+  html += '</div>';
+  panel.innerHTML = html;
+  var opts = panel.querySelectorAll('[data-lq]');
+  opts.forEach(function(b){
+    b.addEventListener('click', function(){ luckAnswer(qi, parseInt(b.getAttribute('data-lq'), 10), cellBtn, panel); });
+  });
+}
+function luckAnswer(qi, idx, cellBtn, panel){
+  var q = LQ[qi];
+  var opts = panel.querySelectorAll('[data-lq]');
+  opts.forEach(function(b){ b.disabled = true; });
+  opts[q.a].classList.add('right');
+  var msg;
+  if(idx === q.a){
+    lScores[lTurn] += 10;
+    cellBtn.classList.add('ok'); cellBtn.textContent = '⭐';
+    msg = '🎉 Correct! +10 points for ' + PLAYERS[lTurn] + '!';
+  } else {
+    opts[idx].classList.add('wrong');
+    cellBtn.classList.add('no'); cellBtn.textContent = '✗';
+    msg = '😮 Not quite! The correct answer is "' + q.o[q.a] + '". No points this time, ' + PLAYERS[lTurn] + '.';
+  }
+  luckRenderChips();
+  panel.insertAdjacentHTML('beforeend', '<div class="quizFoot"><span class="luckMsg">' + msg + '</span><button class="btn" onclick="luckNext()">Next ➡</button></div>');
+}
+function luckSpecial(kind, btn){
+  var msg = '';
+  if(kind === 'lucky'){
+    lScores[lTurn] += 20;
+    btn.classList.add('lucky'); btn.textContent = '🍀';
+    msg = '🍀 LUCKY! ' + PLAYERS[lTurn] + ' gets +20 points — no question!';
+  } else if(kind === 'unlucky'){
+    var lost = Math.min(10, lScores[lTurn]); lScores[lTurn] -= lost;
+    btn.classList.add('unlucky'); btn.textContent = '💥';
+    msg = '💥 UNLUCKY! ' + PLAYERS[lTurn] + ' loses ' + lost + ' points!';
+  } else if(kind === 'steal'){
+    var victim = (lTurn + 1) % PLAYERS.length;
+    var amt = Math.min(10, lScores[victim]);
+    lScores[victim] -= amt; lScores[lTurn] += amt;
+    btn.classList.add('steal'); btn.textContent = '🎭';
+    msg = '🎭 STEAL! ' + PLAYERS[lTurn] + ' takes ' + amt + ' points from ' + PLAYERS[victim] + '!';
+  }
+  luckRenderChips();
+  document.getElementById('luckPanel').innerHTML = '<div class="luckMsg">' + msg + '</div><div class="quizFoot"><button class="btn" onclick="luckNext()">Next ➡</button></div>';
+}
+function luckNext(){
+  lLock = false;
+  if(lOpened >= 20){ luckEnd(); return; }
+  lTurn = (lTurn + 1) % PLAYERS.length;
+  luckRenderChips(); luckPrompt();
+}
+function luckEnd(){
+  var order = PLAYERS.map(function(n,i){ return {n:n, s:lScores[i]}; }).sort(function(a,b){ return b.s - a.s; });
+  var html = '<div class="luckMsg">🏆 Game over! The winner is <b>' + order[0].n + '</b> with ' + order[0].s + ' points!</div>';
+  html += '<div class="body-text" style="margin-top:8px">' + order.map(function(p,i){ return (i+1) + '. ' + p.n + ' — ' + p.s; }).join(' &nbsp;·&nbsp; ') + '</div>';
+  html += '<div class="quizFoot"><button class="btn teal" onclick="luckInit()">🔀 Play again (shuffle)</button></div>';
+  document.getElementById('luckPanel').innerHTML = html;
+  luckRenderChips();
+}
+luckInit();
 
 /* ============ WRAP-UP ============ */
 function tickCan(el){
